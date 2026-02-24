@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipelance PRD v2.0 — Product Requirements Document</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0c0f14;--s1:#151921;--s2:#1c2230;--s3:#242b3a;--bd:#2a3040;
+    --tx:#e4e8f0;--mt:#8891a5;--or:#ff9500;--gn:#34d399;--rd:#f87171;
+    --bl:#60a5fa;--pr:#a78bfa;--yl:#fbbf24;--cy:#22d3ee;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);line-height:1.65;padding:2rem 1rem;}
+  .c{max-width:980px;margin:0 auto;}
+  
+  .hero{text-align:center;padding:2rem 0 2.5rem;border-bottom:1px solid var(--bd);margin-bottom:2rem;}
+  .hero h1{font-size:2.2rem;font-weight:700;margin-bottom:.3rem;}
+  .hero h1 span{background:linear-gradient(135deg,var(--or),var(--yl));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .hero .ver{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--mt);margin-bottom:.5rem;}
+  .hero .ver .chg{background:rgba(52,211,153,.15);color:var(--gn);padding:.1rem .4rem;border-radius:4px;font-size:.68rem;}
+  .hero p{color:var(--mt);font-size:.92rem;max-width:600px;margin:0 auto;}
+
+  .toc{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:2rem;}
+  .toc h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mt);margin-bottom:.5rem;}
+  .toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:.3rem .75rem;}
+  .toc a{color:var(--bl);text-decoration:none;font-size:.85rem;transition:color .2s;}
+  .toc a:hover{color:var(--or);}
+
+  section{margin-bottom:2.5rem;}
+  h2{font-size:1.35rem;font-weight:700;color:var(--or);margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid var(--bd);}
+  h3{font-size:1.05rem;font-weight:600;margin:1.25rem 0 .5rem;color:var(--tx);}
+  h4{font-size:.92rem;font-weight:600;margin:1rem 0 .4rem;color:var(--bl);}
+  p{margin-bottom:.75rem;font-size:.9rem;}
+  
+  .card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:1.25rem;margin-bottom:1rem;}
+  .card-title{font-weight:600;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem;}
+  
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+  .grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:.75rem;}
+  
+  .tag{display:inline-block;font-size:.72rem;padding:.2rem .55rem;border-radius:5px;margin:.15rem .15rem .15rem 0;}
+  .tag-or{background:rgba(255,149,0,.12);color:var(--or);border:1px solid rgba(255,149,0,.2);}
+  .tag-gn{background:rgba(52,211,153,.1);color:var(--gn);border:1px solid rgba(52,211,153,.15);}
+  .tag-bl{background:rgba(96,165,250,.1);color:var(--bl);border:1px solid rgba(96,165,250,.15);}
+  .tag-pr{background:rgba(167,139,250,.1);color:var(--pr);border:1px solid rgba(167,139,250,.15);}
+  .tag-rd{background:rgba(248,113,113,.1);color:var(--rd);border:1px solid rgba(248,113,113,.15);}
+  .tag-cy{background:rgba(34,211,238,.1);color:var(--cy);border:1px solid rgba(34,211,238,.15);}
+
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:.82rem;margin:.75rem 0;}
+  th{background:var(--s2);padding:.6rem .75rem;text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mt);border-bottom:1px solid var(--bd);}
+  th:first-child{border-radius:8px 0 0 0;}th:last-child{border-radius:0 8px 0 0;}
+  td{padding:.5rem .75rem;border-bottom:1px solid var(--bd);background:var(--s1);}
+  tr:hover td{background:var(--s2);}
+  tr:last-child td{border-bottom:none;}
+
+  .mono{font-family:'JetBrains Mono',monospace;font-size:.8rem;}
+  code{font-family:'JetBrains Mono',monospace;background:var(--s2);padding:.15rem .4rem;border-radius:4px;font-size:.8rem;}
+  pre{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:1rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.5;margin:.75rem 0;}
+
+  .flow{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.75rem 0;}
+  .flow-step{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:.5rem .75rem;font-size:.8rem;}
+  .flow-arrow{color:var(--or);font-weight:700;}
+
+  .pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin:1rem 0;}
+  .price-card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:1.5rem;text-align:center;}
+  .price-card.featured{border-color:var(--or);background:rgba(255,149,0,.04);}
+  .price-name{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mt);margin-bottom:.25rem;}
+  .price-amount{font-size:2rem;font-weight:700;margin-bottom:.5rem;}
+  .price-amount span{font-size:.9rem;font-weight:400;color:var(--mt);}
+  .price-features{text-align:left;font-size:.82rem;}
+  .price-features div{padding:.3rem 0;border-bottom:1px solid var(--bd);}
+  .price-features div:last-child{border:none;}
+
+  .timeline{position:relative;padding-left:2rem;margin:1rem 0;}
+  .timeline::before{content:'';position:absolute;left:.5rem;top:0;bottom:0;width:2px;background:var(--bd);}
+  .tl-item{position:relative;margin-bottom:1.25rem;}
+  .tl-item::before{content:'';position:absolute;left:-1.75rem;top:.35rem;width:12px;height:12px;border-radius:50%;background:var(--or);border:2px solid var(--bg);}
+  .tl-week{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--or);margin-bottom:.2rem;}
+  .tl-title{font-weight:600;font-size:.92rem;margin-bottom:.2rem;}
+  .tl-desc{font-size:.82rem;color:var(--mt);}
+
+  .arch-box{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:1rem;margin:.5rem 0;text-align:center;}
+  .arch-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mt);margin-bottom:.35rem;}
+  .arch-items{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;}
+
+  .ai-flow{background:var(--s1);border:1px solid rgba(255,149,0,.2);border-radius:12px;padding:1.5rem;margin:1rem 0;}
+  .ai-flow h4{color:var(--or);margin-bottom:.75rem;font-size:.95rem;}
+
+  .onb-step{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1rem;}
+  .onb-num{min-width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--or);color:var(--bg);font-weight:700;font-size:.85rem;}
+  .onb-content{flex:1;}
+  .onb-content strong{display:block;margin-bottom:.2rem;}
+  .onb-content p{font-size:.82rem;color:var(--mt);margin:0;}
+
+  .endpoint-group{margin-bottom:.5rem;}
+  .endpoint-group summary{cursor:pointer;font-weight:600;font-size:.9rem;padding:.5rem;background:var(--s2);border-radius:6px;margin-bottom:.25rem;}
+  .endpoint-group summary:hover{background:var(--s3);}
+  .ep{display:flex;gap:.5rem;align-items:center;padding:.35rem .5rem;font-size:.78rem;font-family:'JetBrains Mono',monospace;border-bottom:1px solid var(--bd);}
+  .ep:last-child{border:none;}
+  .ep-method{min-width:48px;text-align:center;padding:.15rem .3rem;border-radius:4px;font-size:.68rem;font-weight:700;}
+  .ep-get{background:rgba(52,211,153,.15);color:var(--gn);}
+  .ep-post{background:rgba(96,165,250,.15);color:var(--bl);}
+  .ep-put{background:rgba(251,191,36,.15);color:var(--yl);}
+  .ep-patch{background:rgba(167,139,250,.15);color:var(--pr);}
+  .ep-del{background:rgba(248,113,113,.15);color:var(--rd);}
+  .ep-path{flex:1;color:var(--tx);}
+  .ep-desc{color:var(--mt);font-family:'DM Sans',sans-serif;font-size:.75rem;}
+
+  .foot{text-align:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--bd);color:var(--mt);font-size:.78rem;}
+
+  @media(max-width:700px){.grid2,.grid3,.grid4,.pricing-grid{grid-template-columns:1fr;}.toc-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="c">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="ver">PRD v2.0 · Şubat 2026 <span class="chg">UPDATED</span></div>
+  <h1>🚀 <span>Pipelance</span></h1>
+  <p>AI-first revenue engine for freelancers.<br>"Your pipeline earns while you sleep."</p>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<div class="toc">
+  <h3>İçindekiler</h3>
+  <div class="toc-grid">
+    <a href="#vision">1. Vizyon & Problem</a>
+    <a href="#persona">2. Hedef Kullanıcı</a>
+    <a href="#features">3. Özellik Haritası</a>
+    <a href="#ai">4. AI Mimarisi (Detaylı)</a>
+    <a href="#pricing">5. Fiyatlandırma</a>
+    <a href="#tech">6. Teknik Mimari</a>
+    <a href="#schema">7. Veritabanı Şeması</a>
+    <a href="#api">8. API Endpoint'leri</a>
+    <a href="#onboarding">9. Onboarding Flow</a>
+    <a href="#timeline">10. MVP Timeline (6 Hafta)</a>
+    <a href="#infra">11. Infra & Deploy</a>
+    <a href="#metrics">12. Başarı Metrikleri</a>
+    <a href="#gtm">13. Go-to-Market</a>
+    <a href="#risks">14. Riskler & Azaltma</a>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- 1. VISION -->
+<!-- ============================================ -->
+<section id="vision">
+<h2>1. Vizyon & Problem</h2>
+
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">😫 Problem</div>
+    <p>Freelancer'lar müşteri takibini Excel, WhatsApp, Notion ve e-mail arasında yapıyor. Kime ne zaman yazacağını unutuyor, teklif hazırlamak saatler sürüyor, hangi müşterinin ne kadar gelir getirdiğini bilmiyor.</p>
+    <p>Mevcut CRM'ler ya çok karmaşık (Salesforce), ya freelancer'a özel değil (Pipedrive), ya da AI'sız ve pahalı (HoneyBook $19-79/ay).</p>
+  </div>
+  <div class="card">
+    <div class="card-title">✨ Çözüm</div>
+    <p><strong>Pipelance:</strong> Freelancer'ın gelir pipeline'ını AI ile yöneten, ne zaman kime yazacağını söyleyen, teklif taslağı oluşturan, müşteri kaybetme riskini algılayan revenue engine.</p>
+    <p>CRM değil, <strong>gelir yönetim aracı.</strong> AI sıfırdan tasarlanmış, sonradan eklenmemiş.</p>
+  </div>
+</div>
+
+<div class="card" style="border-color:var(--or);text-align:center;font-size:1.1rem;font-weight:600;">
+  "Every freelancer deserves a revenue co-pilot."
+</div>
+</section>
+
+<!-- ============================================ -->
+<!-- 2. PERSONA -->
+<!-- ============================================ -->
+<section id="persona">
+<h2>2. Hedef Kullanıcı</h2>
+
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">👤 Birincil: Solo Freelancer</div>
+    <p><strong>"Sarah"</strong> — Freelance web developer, 3 yıllık tecrübe, 8-15 aktif müşteri, ayda $3-8K gelir.</p>
+    <p>Ağrı noktaları: Follow-up'ları unutuyor, teklif yazmak 2 saat sürüyor, hangi müşterinin kârlı olduğunu bilmiyor, feast-or-famine döngüsü.</p>
+    <p><span class="tag tag-gn">MVP hedefi</span></p>
+  </div>
+  <div class="card">
+    <div class="card-title">👥 İkincil: Küçük Ajans (2-5 kişi)</div>
+    <p><strong>"Marco"</strong> — Tasarım ajansı kurucusu, 3 kişilik ekip, 15-30 müşteri, pipeline karmaşıklığı artıyor.</p>
+    <p>Ağrı noktaları: Takım içi müşteri bilgisi paylaşımı, gelir dağılımı görünürlüğü, churn riski.</p>
+    <p><span class="tag tag-pr">v2 hedefi</span></p>
+  </div>
+</div>
+</section>
+
+<!-- ============================================ -->
+<!-- 3. FEATURES -->
+<!-- ============================================ -->
+<section id="features">
+<h2>3. Özellik Haritası</h2>
+
+<table>
+  <thead>
+    <tr><th>Özellik</th><th>Versiyon</th><th>Açıklama</th><th>AI Rolü</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Pipeline Board</strong></td><td><span class="tag tag-or">MVP</span></td><td>Kanban board: Lead → Contacted → Proposal → Active → Completed</td><td>AI otomatik stage önerisi</td></tr>
+    <tr><td><strong>Müşteri Profili</strong></td><td><span class="tag tag-or">MVP</span></td><td>İletişim bilgileri, notlar, geçmiş projeler, toplam gelir</td><td>AI otomatik özet</td></tr>
+    <tr><td><strong>AI Follow-up Engine</strong></td><td><span class="tag tag-or">MVP</span></td><td>"5 gündür sessiz → bu mesajı gönder" önerileri</td><td>🔥 Core AI feature</td></tr>
+    <tr><td><strong>AI Teklif/Proposal</strong></td><td><span class="tag tag-or">MVP</span></td><td>Müşteri bilgilerine göre teklif taslağı oluşturma</td><td>🔥 Core AI feature</td></tr>
+    <tr><td><strong>Revenue Dashboard</strong></td><td><span class="tag tag-or">MVP</span></td><td>Aylık/haftalık gelir, pipeline değeri, ortalama proje değeri</td><td>AI trend yorumu</td></tr>
+    <tr><td><strong>Auth & Onboarding</strong></td><td><span class="tag tag-or">MVP</span></td><td>Supabase Auth (Google/GitHub OAuth), 3 dakika onboarding</td><td>—</td></tr>
+    <tr><td><strong>Stripe Billing</strong></td><td><span class="tag tag-or">MVP</span></td><td>Starter $9/ay, Pro $19/ay, 14 gün trial</td><td>—</td></tr>
+    <tr><td><strong>Müşteri Skoru</strong></td><td><span class="tag tag-bl">v2</span></td><td>Her müşteriye otomatik değer skoru</td><td>ML scoring</td></tr>
+    <tr><td><strong>Churn Algılama</strong></td><td><span class="tag tag-bl">v2</span></td><td>"Bu müşteriyi kaybetme riski yüksek" uyarısı</td><td>Pattern detection</td></tr>
+    <tr><td><strong>Gelir Tahmini</strong></td><td><span class="tag tag-bl">v2</span></td><td>Önümüzdeki 3 ayın cash flow projeksiyonu</td><td>Predictive AI</td></tr>
+    <tr><td><strong>Fatura Oluşturma</strong></td><td><span class="tag tag-bl">v2</span></td><td>Basit fatura + Stripe ödeme linki</td><td>AI otomatik satır önerisi</td></tr>
+    <tr><td><strong>Email Entegrasyonu</strong></td><td><span class="tag tag-bl">v2</span></td><td>Gmail/Outlook sync, iletişim geçmişi</td><td>AI email özeti</td></tr>
+    <tr><td><strong>Time Tracking</strong></td><td><span class="tag tag-pr">v3</span></td><td>Proje bazlı zaman takibi</td><td>—</td></tr>
+    <tr><td><strong>Kontrat/E-imza</strong></td><td><span class="tag tag-pr">v3</span></td><td>Basit kontrat şablonları + dijital imza</td><td>AI kontrat taslağı</td></tr>
+    <tr><td><strong>Takım Özellikleri</strong></td><td><span class="tag tag-pr">v3</span></td><td>Multi-user, rol yönetimi, takım dashboard</td><td>—</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ============================================ -->
+<!-- 4. AI ARCHITECTURE -->
+<!-- ============================================ -->
+<section id="ai">
+<h2>4. AI Mimarisi (Detaylı)</h2>
+
+<p>Pipelance'ın AI'ı 3 katmanlı çalışır. Her katman bağımsız scale edilebilir ve farklı AI provider'lar kullanılabilir.</p>
+
+<div class="grid3">
+  <div class="arch-box">
+    <div class="arch-label">Katman 1: Data Layer</div>
+    <div style="font-size:.85rem;">PostgreSQL'den müşteri etkileşim verileri, pipeline geçmişi, gelir verileri</div>
+  </div>
+  <div class="arch-box" style="border-color:var(--or);">
+    <div class="arch-label">Katman 2: AI Engine</div>
+    <div style="font-size:.85rem;color:var(--or);">LLM çağrıları, prompt şablonları, context builder</div>
+  </div>
+  <div class="arch-box">
+    <div class="arch-label">Katman 3: Action Layer</div>
+    <div style="font-size:.85rem;">Öneriler, taslaklar, uyarılar → UI'a push</div>
+  </div>
+</div>
+
+<!-- AI Feature 1: Follow-up -->
+<div class="ai-flow">
+  <h4>🔥 AI Feature 1: Smart Follow-up Engine (MVP)</h4>
+  <p style="font-size:.85rem;margin-bottom:.75rem;">Müşterinin sessizlik süresini, proje durumunu ve geçmiş iletişim tonunu analiz ederek kişiselleştirilmiş follow-up önerileri sunar.</p>
+  
+  <div class="flow">
+    <div class="flow-step">📊 Trigger: Müşteri X gündür sessiz</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">🧮 Context: Son iletişim, proje stage, gelir geçmişi</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">🤖 LLM: Kişiselleştirilmiş mesaj taslağı</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">📱 UI: "Sarah'ya yaz" kartı + mesaj önerisi</div>
+  </div>
+
+  <h3 style="font-size:.9rem;">Nasıl çalışır (teknik)</h3>
+  <pre>
+// node-cron: Her gün 09:00 UTC'de çalışır
+// 1. Tüm aktif müşterileri tara (PostgreSQL query)
+// 2. Son iletişim tarihini kontrol et  
+// 3. Sessizlik eşiğini aş → AI prompt oluştur
+
+const silentClients = await db.query(`
+  SELECT c.*, 
+    EXTRACT(DAY FROM NOW() - c.last_contact_at) as days_silent,
+    COALESCE(SUM(p.value), 0) as total_revenue
+  FROM clients c
+  LEFT JOIN projects p ON p.client_id = c.id
+  WHERE c.user_id = $1 
+    AND c.stage != 'archived'
+    AND c.last_contact_at < NOW() - INTERVAL '1 day' * c.silence_threshold
+  GROUP BY c.id
+`, [userId]);
+
+for (const client of silentClients) {
+  const prompt = `
+    You are a freelancer's AI assistant.
+    
+    Context:
+    - Client: ${client.name} (${client.industry})
+    - Last contact: ${client.days_silent} days ago
+    - Project stage: ${client.stage}
+    - Total revenue from client: $${client.total_revenue}
+    - Communication tone: ${client.tone}
+    - Last message summary: "${client.last_message_summary}"
+    
+    Task: Write a natural follow-up message (2-3 sentences).
+    Tone: Match the existing communication style.
+    Goal: ${getGoalByStage(client.stage)}
+    
+    Return JSON: { subject, body, urgency: "low"|"medium"|"high" }
+  `;
+
+  // AI çağrısı (Valkey cache ile duplicate prevention)
+  const cacheKey = `followup:${client.id}:${today}`;
+  const cached = await valkey.get(cacheKey);
+  if (cached) continue;
+
+  const response = await aiProvider.generateFollowUp(prompt);
+  
+  await valkey.setex(cacheKey, 86400, 'done'); // 24h TTL
+  
+  await db.query(`
+    INSERT INTO action_items (user_id, client_id, type, suggestion, urgency, expires_at)
+    VALUES ($1, $2, 'follow_up', $3, $4, NOW() + INTERVAL '3 days')
+  `, [userId, client.id, JSON.stringify(response), response.urgency]);
+}</pre>
+
+  <h3 style="font-size:.9rem;">Sessizlik eşikleri (kullanıcı özelleştirebilir)</h3>
+  <table>
+    <thead><tr><th>Pipeline Stage</th><th>Default Eşik</th><th>Urgency</th></tr></thead>
+    <tbody>
+      <tr><td>Lead (yeni müşteri adayı)</td><td>2 gün</td><td style="color:var(--rd);">High</td></tr>
+      <tr><td>Proposal gönderildi</td><td>3 gün</td><td style="color:var(--rd);">High</td></tr>
+      <tr><td>Active proje</td><td>7 gün</td><td style="color:var(--yl);">Medium</td></tr>
+      <tr><td>Completed (eski müşteri)</td><td>30 gün</td><td style="color:var(--gn);">Low</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-size:.9rem;">Maliyet analizi</h3>
+  <p style="font-size:.82rem;">Ortalama freelancer: 10-15 müşteri, günde 2-3 AI follow-up önerisi. Her öneri ~500 token input + ~200 token output.</p>
+  <p style="font-size:.82rem;">Claude Sonnet: ~$0.003/çağrı → Günde $0.009/kullanıcı → <strong>Ayda ~$0.27/kullanıcı</strong></p>
+  <p style="font-size:.82rem;">OpenAI GPT-4o-mini: ~$0.001/çağrı → <strong>Ayda ~$0.09/kullanıcı</strong></p>
+  <p style="font-size:.82rem;color:var(--gn);">✅ $9/ay plan ile bile %97+ margin. AI maliyeti ihmal edilebilir düzeyde.</p>
+</div>
+
+<!-- AI Feature 2: Proposal -->
+<div class="ai-flow">
+  <h4>🔥 AI Feature 2: Smart Proposal Generator (MVP)</h4>
+  <p style="font-size:.85rem;margin-bottom:.75rem;">Müşteri bilgileri + proje detaylarından profesyonel teklif taslağı oluşturur. Freelancer düzenleyip gönderir.</p>
+
+  <div class="flow">
+    <div class="flow-step">📝 Input: Müşteri, proje tipi, scope notları</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">🧮 Context: Geçmiş teklifler, ortalama fiyatlar</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">🤖 LLM: Yapılandırılmış teklif taslağı</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">✏️ Editor: Kullanıcı düzenler → PDF/link</div>
+  </div>
+
+  <pre>
+const proposalPrompt = `
+  You are writing a freelance project proposal.
+  
+  Freelancer profile:
+  - Name: ${user.name}
+  - Service: ${user.serviceType}
+  - Average rate: $${user.avgRate}/hour or $${user.avgProjectRate}/project
+  
+  Client context:
+  - Client: ${client.name} (${client.company})
+  - Industry: ${client.industry}
+  - Previous projects together: ${client.projectCount}
+  - Notes: "${projectNotes}"
+  
+  Generate a professional proposal with:
+  1. Executive summary (2-3 sentences)
+  2. Scope of work (bullet points)
+  3. Timeline with milestones
+  4. Pricing (based on freelancer's average rates)
+  5. Terms (payment schedule, revisions)
+  
+  Return structured JSON for rendering in UI.
+  ${client.projectCount > 0 ? "Reference our past collaboration." : ""}
+`;</pre>
+
+  <div class="grid2">
+    <div class="card" style="font-size:.82rem;">
+      <strong>Bölüm 1-2:</strong> Yönetici Özeti + Kapsam<br>
+      AI müşterinin ihtiyacını özetler, scope maddelerini çıkarır
+    </div>
+    <div class="card" style="font-size:.82rem;">
+      <strong>Bölüm 3-4:</strong> Timeline + Fiyatlandırma<br>
+      Milestone bazlı takvim, geçmiş projelere göre fiyat önerisi
+    </div>
+  </div>
+</div>
+
+<!-- AI Provider Strategy -->
+<div class="ai-flow">
+  <h4>🔄 AI Provider Stratejisi: Dual-Provider Abstraction</h4>
+
+  <pre>
+// src/services/ai/provider.ts
+interface AIProvider {
+  name: 'claude' | 'openai';
+  generate(prompt: string, options?: AIOptions): Promise&lt;AIResponse&gt;;
+}
+
+class ClaudeProvider implements AIProvider {
+  name = 'claude' as const;
+  async generate(prompt: string, opts?: AIOptions) {
+    return this.client.messages.create({
+      model: 'claude-sonnet-4-5-20250929',
+      max_tokens: opts?.maxTokens ?? 500,
+      messages: [{ role: 'user', content: prompt }]
+    });
+  }
+}
+
+class OpenAIProvider implements AIProvider {
+  name = 'openai' as const;
+  async generate(prompt: string, opts?: AIOptions) {
+    return this.client.chat.completions.create({
+      model: 'gpt-4o-mini',
+      messages: [{ role: 'user', content: prompt }]
+    });
+  }
+}
+
+// Fallback: Biri fail ederse diğerine geç
+async function callAI(prompt: string, preference: string) {
+  const primary = getProvider(preference);
+  const fallback = getProvider(preference === 'claude' ? 'openai' : 'claude');
+  try {
+    return await primary.generate(prompt);
+  } catch (err) {
+    logger.warn(`${primary.name} failed, falling back to ${fallback.name}`);
+    return await fallback.generate(prompt);
+  }
+}</pre>
+
+  <table>
+    <thead><tr><th>Kriter</th><th>Claude (Anthropic)</th><th>OpenAI</th></tr></thead>
+    <tbody>
+      <tr><td>Model</td><td>claude-sonnet-4-5</td><td>gpt-4o-mini</td></tr>
+      <tr><td>Maliyet/çağrı</td><td>~$0.003</td><td>~$0.001</td></tr>
+      <tr><td>Kalite</td><td style="color:var(--gn);">Daha doğal ton</td><td>Hızlı, yeterli</td></tr>
+      <tr><td>Hız</td><td>~1.5s</td><td>~0.8s</td></tr>
+      <tr><td>Fallback</td><td colspan="2" style="text-align:center;">Biri down ise diğerine otomatik geçiş</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<!-- ============================================ -->
+<!-- 5. PRICING -->
+<!-- ============================================ -->
+<section id="pricing">
+<h2>5. Fiyatlandırma</h2>
+
+<p>14 gün ücretsiz trial (kredi kartı gerekli değil), sonra iki plan:</p>
+
+<div class="pricing-grid">
+  <div class="price-card">
+    <div class="price-name">Starter</div>
+    <div class="price-amount">$9 <span>/ay</span></div>
+    <div class="price-features">
+      <div>✅ 25 müşteriye kadar</div>
+      <div>✅ Pipeline board (kanban)</div>
+      <div>✅ Revenue dashboard</div>
+      <div>✅ AI follow-up: Günde 5 öneri</div>
+      <div>✅ AI teklif: Ayda 10 taslak</div>
+      <div>✅ AI provider: OpenAI</div>
+      <div>❌ Claude AI provider</div>
+      <div>❌ Müşteri skoru (v2)</div>
+    </div>
+  </div>
+  <div class="price-card featured">
+    <div class="price-name" style="color:var(--or);">Pro ⭐</div>
+    <div class="price-amount" style="color:var(--or);">$19 <span>/ay</span></div>
+    <div class="price-features">
+      <div>✅ Sınırsız müşteri</div>
+      <div>✅ Pipeline board (kanban)</div>
+      <div>✅ Revenue dashboard (detaylı)</div>
+      <div>✅ AI follow-up: Sınırsız</div>
+      <div>✅ AI teklif: Sınırsız</div>
+      <div>✅ AI provider: Claude + OpenAI seçimi</div>
+      <div>✅ Müşteri skoru (v2'de)</div>
+      <div>✅ Churn algılama (v2'de)</div>
+      <div>✅ Gelir tahmini (v2'de)</div>
+      <div>✅ Öncelikli destek</div>
+    </div>
+  </div>
+</div>
+
+<h3>Unit Economics</h3>
+<table>
+  <thead><tr><th>Metrik</th><th>Starter ($9)</th><th>Pro ($19)</th></tr></thead>
+  <tbody>
+    <tr><td>AI maliyeti/ay/kullanıcı</td><td>~$0.15</td><td>~$0.80</td></tr>
+    <tr><td>VPS payı/ay/kullanıcı (100 user'da)</td><td>~$0.12</td><td>~$0.12</td></tr>
+    <tr><td>Supabase payı/ay/kullanıcı</td><td>~$0.25</td><td>~$0.25</td></tr>
+    <tr><td>S3 maliyeti/ay/kullanıcı</td><td>~$0.02</td><td>~$0.05</td></tr>
+    <tr><td>Stripe komisyon (%2.9+$0.30)</td><td>$0.56</td><td>$0.85</td></tr>
+    <tr><td><strong>Toplam maliyet</strong></td><td><strong>$1.10</strong></td><td><strong>$2.07</strong></td></tr>
+    <tr><td style="color:var(--gn);"><strong>Gross margin</strong></td><td style="color:var(--gn);"><strong>87.8%</strong></td><td style="color:var(--gn);"><strong>89.1%</strong></td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ============================================ -->
+<!-- 6. TECH STACK -->
+<!-- ============================================ -->
+<section id="tech">
+<h2>6. Teknik Mimari</h2>
+
+<div class="card" style="border-color:var(--gn);margin-bottom:1.5rem;">
+  <div class="card-title" style="color:var(--gn);">💡 Stack Felsefesi</div>
+  <p style="font-size:.85rem;margin:0;"><strong>Predictable costs, zero surprises.</strong> AWS serverless yerine VPS + Supabase + S3 kombinasyonu. Fatura ne olacak endişesi yok, aylık sabit maliyet. Tam kontrol, kolay debug, local'de birebir aynı ortam.</p>
+</div>
+
+<div class="arch-box" style="margin-bottom:1rem;">
+  <div class="arch-label">Frontend</div>
+  <div class="arch-items">
+    <span class="tag tag-bl">Next.js 15 (App Router)</span>
+    <span class="tag tag-bl">TypeScript</span>
+    <span class="tag tag-bl">Tailwind CSS</span>
+    <span class="tag tag-bl">React Query (TanStack)</span>
+    <span class="tag tag-bl">Zustand (state)</span>
+    <span class="tag tag-bl">Vercel (hosting)</span>
+  </div>
+</div>
+
+<div class="arch-box" style="margin-bottom:1rem;border-color:var(--or);">
+  <div class="arch-label">Backend</div>
+  <div class="arch-items">
+    <span class="tag tag-or">Node.js 22 LTS</span>
+    <span class="tag tag-or">TypeScript</span>
+    <span class="tag tag-or">Fastify (HTTP framework)</span>
+    <span class="tag tag-or">node-cron (scheduled jobs)</span>
+    <span class="tag tag-or">BullMQ (job queue, Valkey-backed)</span>
+  </div>
+</div>
+
+<div class="arch-box" style="margin-bottom:1rem;">
+  <div class="arch-label">Database & Storage</div>
+  <div class="arch-items">
+    <span class="tag tag-gn">Supabase PostgreSQL (primary DB)</span>
+    <span class="tag tag-gn">Supabase Auth (authentication)</span>
+    <span class="tag tag-gn">AWS S3 (proposal PDF'ler, dosyalar)</span>
+    <span class="tag tag-cy">Valkey (cache, session, job queue)</span>
+  </div>
+</div>
+
+<div class="arch-box" style="margin-bottom:1rem;">
+  <div class="arch-label">AI Layer</div>
+  <div class="arch-items">
+    <span class="tag tag-pr">Anthropic Claude API</span>
+    <span class="tag tag-pr">OpenAI API</span>
+    <span class="tag tag-pr">AI Provider Abstraction</span>
+    <span class="tag tag-pr">Prompt Template Engine</span>
+  </div>
+</div>
+
+<div class="arch-box">
+  <div class="arch-label">3rd Party & Infra</div>
+  <div class="arch-items">
+    <span class="tag tag-bl">Stripe (billing)</span>
+    <span class="tag tag-bl">Resend (transactional email)</span>
+    <span class="tag tag-bl">Hetzner VPS (backend hosting)</span>
+    <span class="tag tag-bl">Docker + Docker Compose</span>
+  </div>
+</div>
+
+<h3>Neden bu stack?</h3>
+<p><strong>Hetzner VPS:</strong> CX22 (2 vCPU, 4GB RAM) = €4.49/ay. Predictable maliyet, sürpriz fatura yok. Node.js backend + Valkey aynı VPS'te çalışır. 100 kullanıcıya kadar rahat yeter.</p>
+<p><strong>Supabase:</strong> PostgreSQL + Auth + Realtime bir arada. Free tier'da başla, Pro ($25/ay) gerektiğinde geç. Row Level Security (RLS) ile multi-tenant güvenliği built-in.</p>
+<p><strong>Fastify:</strong> Express'ten 2-3x hızlı, schema validation built-in, TypeScript desteği mükemmel. Plugin sistemi ile clean architecture.</p>
+<p><strong>Valkey:</strong> Redis-compatible, tamamen open-source (BSD lisans). Docker ile tek komutla ayakta. Session, cache, BullMQ job queue hep Valkey üzerinde. Aynı VPS'te çalışır → ek maliyet $0.</p>
+<p><strong>S3:</strong> Proposal PDF'ler, client dosyaları için. Ucuz ($0.023/GB), sınırsız, bildiğin teknoloji. Supabase Storage yerine tercih — daha fazla kontrol, daha ucuz scale.</p>
+
+<h3>Mimari Diyagram</h3>
+<pre>
+┌─────────────────────────────────────────────────────────────────┐
+│                         VERCEL                                  │
+│              Next.js 15 (Frontend + SSR)                        │
+│         ┌──────────┬──────────┬──────────┐                      │
+│         │ Dashboard │ Pipeline │ Proposal │                      │
+│         └────┬─────┴────┬─────┴────┬─────┘                      │
+└──────────────┼──────────┼──────────┼────────────────────────────┘
+               │   REST API calls    │
+               ▼                     ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    HETZNER VPS (CX22)                           │
+│  ┌─────────────────────────────────────────────────────────┐    │
+│  │                 Docker Compose                           │    │
+│  │  ┌─────────────────────┐  ┌──────────────────────┐      │    │
+│  │  │  Node.js Backend     │  │  Valkey               │      │    │
+│  │  │  (Fastify + TS)      │  │  (cache, sessions,    │      │    │
+│  │  │  ├─ REST API         │  │   BullMQ job queue)   │      │    │
+│  │  │  ├─ AI Service       │◄─┤                       │      │    │
+│  │  │  ├─ Cron Jobs        │  │  Port: 6379           │      │    │
+│  │  │  └─ BullMQ Workers   │  └──────────────────────┘      │    │
+│  │  │  Port: 3001          │                                 │    │
+│  │  └──────────┬───────────┘                                 │    │
+│  └─────────────┼─────────────────────────────────────────────┘    │
+└────────────────┼──────────────────────────────────────────────────┘
+                 │
+    ┌────────────┼────────────────────────────┐
+    │            │                            │
+    ▼            ▼                            ▼
+┌────────┐ ┌──────────┐              ┌──────────────┐
+│Supabase│ │  AWS S3   │              │  AI APIs      │
+│  ├─ PG │ │  (PDFs,   │              │  ├─ Claude    │
+│  ├─Auth│ │  files)   │              │  └─ OpenAI    │
+│  └─RLS │ └──────────┘              └──────────────┘
+└────────┘
+</pre>
+</section>
+
+<!-- ============================================ -->
+<!-- 7. DATABASE SCHEMA -->
+<!-- ============================================ -->
+<section id="schema">
+<h2>7. Veritabanı Şeması (PostgreSQL)</h2>
+
+<pre>
+-- =============================================
+-- Pipelance Database Schema
+-- Supabase PostgreSQL + Row Level Security
+-- =============================================
+
+-- Enable UUID extension
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- =============================================
+-- USERS (extends Supabase auth.users)
+-- =============================================
+CREATE TABLE profiles (
+  id            UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  full_name     VARCHAR(255) NOT NULL,
+  email         VARCHAR(255) NOT NULL,
+  avatar_url    TEXT,
+  service_type  VARCHAR(100),          -- 'web_dev', 'design', 'writing', etc.
+  avg_hourly_rate   DECIMAL(10,2),
+  avg_project_rate  DECIMAL(10,2),
+  currency      VARCHAR(3) DEFAULT 'USD',
+  timezone      VARCHAR(50) DEFAULT 'UTC',
+  
+  -- Subscription
+  plan          VARCHAR(20) DEFAULT 'trial',  -- 'trial', 'starter', 'pro'
+  stripe_customer_id  VARCHAR(255),
+  stripe_subscription_id VARCHAR(255),
+  trial_ends_at TIMESTAMPTZ,
+  
+  -- AI preferences
+  ai_provider   VARCHAR(20) DEFAULT 'openai',  -- 'openai', 'claude'
+  ai_tone       VARCHAR(20) DEFAULT 'professional', -- 'professional', 'casual', 'friendly'
+  
+  -- Limits tracking
+  ai_followup_count_today  INT DEFAULT 0,
+  ai_proposal_count_month  INT DEFAULT 0,
+  
+  created_at    TIMESTAMPTZ DEFAULT NOW(),
+  updated_at    TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- =============================================
+-- CLIENTS
+-- =============================================
+CREATE TABLE clients (
+  id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id         UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  
+  -- Basic info
+  name            VARCHAR(255) NOT NULL,
+  email           VARCHAR(255),
+  company         VARCHAR(255),
+  phone           VARCHAR(50),
+  industry        VARCHAR(100),
+  avatar_url      TEXT,
+  
+  -- Pipeline
+  stage           VARCHAR(20) DEFAULT 'lead',
+    -- 'lead', 'contacted', 'proposal', 'active', 'completed', 'archived'
+  stage_changed_at TIMESTAMPTZ DEFAULT NOW(),
+  
+  -- Communication
+  tone            VARCHAR(20) DEFAULT 'professional',
+  last_contact_at TIMESTAMPTZ DEFAULT NOW(),
+  last_message_summary TEXT,
+  silence_threshold_days INT,  -- NULL = use default per stage
+  
+  -- Revenue
+  total_revenue   DECIMAL(12,2) DEFAULT 0,
+  lifetime_value  DECIMAL(12,2) DEFAULT 0,
+  
+  -- Metadata
+  tags            TEXT[] DEFAULT '{}',
+  notes_count     INT DEFAULT 0,
+  
+  created_at      TIMESTAMPTZ DEFAULT NOW(),
+  updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_clients_user_id ON clients(user_id);
+CREATE INDEX idx_clients_stage ON clients(user_id, stage);
+CREATE INDEX idx_clients_last_contact ON clients(user_id, last_contact_at);
+
+-- =============================================
+-- CLIENT NOTES
+-- =============================================
+CREATE TABLE client_notes (
+  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  client_id   UUID NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  user_id     UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  content     TEXT NOT NULL,
+  type        VARCHAR(20) DEFAULT 'note',  -- 'note', 'call', 'email', 'meeting'
+  created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_notes_client ON client_notes(client_id, created_at DESC);
+
+-- =============================================
+-- PROJECTS
+-- =============================================
+CREATE TABLE projects (
+  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id     UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  client_id   UUID NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  
+  title       VARCHAR(255) NOT NULL,
+  description TEXT,
+  status      VARCHAR(20) DEFAULT 'active',  -- 'active', 'completed', 'cancelled', 'paused'
+  
+  value       DECIMAL(12,2),
+  currency    VARCHAR(3) DEFAULT 'USD',
+  pricing_type VARCHAR(20) DEFAULT 'fixed',  -- 'fixed', 'hourly', 'retainer'
+  
+  start_date  DATE,
+  end_date    DATE,
+  
+  created_at  TIMESTAMPTZ DEFAULT NOW(),
+  updated_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_projects_user ON projects(user_id, status);
+CREATE INDEX idx_projects_client ON projects(client_id);
+
+-- =============================================
+-- PROPOSALS
+-- =============================================
+CREATE TABLE proposals (
+  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id     UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  client_id   UUID NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  
+  title       VARCHAR(255) NOT NULL,
+  content     JSONB NOT NULL,       -- Structured proposal content from AI
+  status      VARCHAR(20) DEFAULT 'draft',  -- 'draft', 'sent', 'viewed', 'accepted', 'declined'
+  
+  total_value DECIMAL(12,2),
+  currency    VARCHAR(3) DEFAULT 'USD',
+  
+  pdf_url     TEXT,                  -- S3 URL
+  share_token VARCHAR(64) UNIQUE,    -- Public view link token
+  
+  sent_at     TIMESTAMPTZ,
+  viewed_at   TIMESTAMPTZ,
+  responded_at TIMESTAMPTZ,
+  
+  -- AI generation metadata
+  ai_provider VARCHAR(20),
+  ai_prompt_tokens  INT,
+  ai_output_tokens  INT,
+  
+  created_at  TIMESTAMPTZ DEFAULT NOW(),
+  updated_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_proposals_user ON proposals(user_id, status);
+CREATE INDEX idx_proposals_share ON proposals(share_token);
+
+-- =============================================
+-- ACTION ITEMS (AI Suggestions)
+-- =============================================
+CREATE TABLE action_items (
+  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id     UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  client_id   UUID NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  
+  type        VARCHAR(30) NOT NULL,  -- 'follow_up', 'proposal_nudge', 'upsell', 'check_in'
+  status      VARCHAR(20) DEFAULT 'pending',  -- 'pending', 'accepted', 'dismissed', 'expired'
+  urgency     VARCHAR(10) DEFAULT 'medium',   -- 'low', 'medium', 'high'
+  
+  suggestion  JSONB NOT NULL,        -- { subject, body, reasoning }
+  
+  -- AI metadata
+  ai_provider VARCHAR(20),
+  ai_model    VARCHAR(50),
+  
+  accepted_at  TIMESTAMPTZ,
+  dismissed_at TIMESTAMPTZ,
+  expires_at   TIMESTAMPTZ,
+  
+  created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_actions_user_pending ON action_items(user_id, status) WHERE status = 'pending';
+CREATE INDEX idx_actions_expires ON action_items(expires_at) WHERE status = 'pending';
+
+-- =============================================
+-- REVENUE SNAPSHOTS (for dashboard)
+-- =============================================
+CREATE TABLE revenue_snapshots (
+  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id     UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  
+  period      VARCHAR(7) NOT NULL,   -- '2026-03' (YYYY-MM)
+  total       DECIMAL(12,2) DEFAULT 0,
+  project_count INT DEFAULT 0,
+  new_clients   INT DEFAULT 0,
+  
+  created_at  TIMESTAMPTZ DEFAULT NOW(),
+  
+  UNIQUE(user_id, period)
+);
+
+CREATE INDEX idx_revenue_user ON revenue_snapshots(user_id, period DESC);
+
+-- =============================================
+-- ROW LEVEL SECURITY
+-- =============================================
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE clients ENABLE ROW LEVEL SECURITY;
+ALTER TABLE client_notes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE proposals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE action_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE revenue_snapshots ENABLE ROW LEVEL SECURITY;
+
+-- Kullanıcılar sadece kendi verilerine erişebilir
+CREATE POLICY "Users can CRUD own data" ON profiles
+  FOR ALL USING (auth.uid() = id);
+
+CREATE POLICY "Users can CRUD own clients" ON clients
+  FOR ALL USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can CRUD own notes" ON client_notes
+  FOR ALL USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can CRUD own projects" ON projects
+  FOR ALL USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can CRUD own proposals" ON proposals
+  FOR ALL USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can CRUD own actions" ON action_items
+  FOR ALL USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can CRUD own revenue" ON revenue_snapshots
+  FOR ALL USING (auth.uid() = user_id);
+
+-- =============================================
+-- USEFUL VIEWS
+-- =============================================
+CREATE VIEW pipeline_summary AS
+SELECT 
+  user_id,
+  stage,
+  COUNT(*) as count,
+  COALESCE(SUM(total_revenue), 0) as total_revenue
+FROM clients
+WHERE stage != 'archived'
+GROUP BY user_id, stage;
+
+CREATE VIEW monthly_revenue AS
+SELECT 
+  p.user_id,
+  TO_CHAR(p.start_date, 'YYYY-MM') as month,
+  SUM(p.value) as revenue,
+  COUNT(*) as project_count
+FROM projects p
+WHERE p.status IN ('active', 'completed')
+GROUP BY p.user_id, TO_CHAR(p.start_date, 'YYYY-MM');
+</pre>
+</section>
+
+<!-- ============================================ -->
+<!-- 8. API ENDPOINTS -->
+<!-- ============================================ -->
+<section id="api">
+<h2>8. API Endpoint'leri</h2>
+
+<p>Base URL: <code>https://api.pipelance.com/v1</code> · Auth: Supabase JWT Bearer token</p>
+
+<details class="endpoint-group" open>
+  <summary>🔐 Auth (Supabase handled)</summary>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/auth/signup</span><span class="ep-desc">Email/password kayıt (Supabase)</span></div>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/auth/login</span><span class="ep-desc">Login (Supabase)</span></div>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/auth/oauth/{provider}</span><span class="ep-desc">Google/GitHub OAuth (Supabase)</span></div>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/auth/logout</span><span class="ep-desc">Logout + session invalidate</span></div>
+</details>
+
+<details class="endpoint-group" open>
+  <summary>👤 Profile</summary>
+  <div class="ep"><span class="ep-method ep-get">GET</span><span class="ep-path">/profile</span><span class="ep-desc">Kullanıcı profili getir</span></div>
+  <div class="ep"><span class="ep-method ep-patch">PATCH</span><span class="ep-path">/profile</span><span class="ep-desc">Profil güncelle (name, rate, timezone, ai_provider)</span></div>
+  <div class="ep"><span class="ep-method ep-get">GET</span><span class="ep-path">/profile/usage</span><span class="ep-desc">AI kullanım limitleri (bugün/bu ay)</span></div>
+</details>
+
+<details class="endpoint-group" open>
+  <summary>👥 Clients</summary>
+  <div class="ep"><span class="ep-method ep-get">GET</span><span class="ep-path">/clients</span><span class="ep-desc">Müşteri listesi (?stage=lead&sort=last_contact)</span></div>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/clients</span><span class="ep-desc">Yeni müşteri ekle</span></div>
+  <div class="ep"><span class="ep-method ep-get">GET</span><span class="ep-path">/clients/:id</span><span class="ep-desc">Müşteri detay (projeler + notlar dahil)</span></div>
+  <div class="ep"><span class="ep-method ep-patch">PATCH</span><span class="ep-path">/clients/:id</span><span class="ep-desc">Müşteri güncelle</span></div>
+  <div class="ep"><span class="ep-method ep-del">DEL</span><span class="ep-path">/clients/:id</span><span class="ep-desc">Müşteri sil (soft delete → archived)</span></div>
+  <div class="ep"><span class="ep-method ep-patch">PATCH</span><span class="ep-path">/clients/:id/stage</span><span class="ep-desc">Pipeline stage değiştir</span></div>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/clients/:id/notes</span><span class="ep-desc">Not ekle</span></div>
+  <div class="ep"><span class="ep-method ep-get">GET</span><span class="ep-path">/clients/:id/notes</span><span class="ep-desc">Notları listele</span></div>
+</details>
+
+<details class="endpoint-group" open>
+  <summary>📊 Projects</summary>
+  <div class="ep"><span class="ep-method ep-get">GET</span><span class="ep-path">/projects</span><span class="ep-desc">Proje listesi (?status=active&client_id=)</span></div>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/projects</span><span class="ep-desc">Yeni proje oluştur</span></div>
+  <div class="ep"><span class="ep-method ep-get">GET</span><span class="ep-path">/projects/:id</span><span class="ep-desc">Proje detay</span></div>
+  <div class="ep"><span class="ep-method ep-patch">PATCH</span><span class="ep-path">/projects/:id</span><span class="ep-desc">Proje güncelle</span></div>
+  <div class="ep"><span class="ep-method ep-del">DEL</span><span class="ep-path">/projects/:id</span><span class="ep-desc">Proje sil</span></div>
+</details>
+
+<details class="endpoint-group" open>
+  <summary>🤖 AI Features</summary>
+  <div class="ep"><span class="ep-method ep-get">GET</span><span class="ep-path">/actions</span><span class="ep-desc">Bekleyen AI önerileri (?status=pending)</span></div>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/actions/:id/accept</span><span class="ep-desc">Öneriyi kabul et</span></div>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/actions/:id/dismiss</span><span class="ep-desc">Öneriyi reddet</span></div>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/ai/follow-up/:clientId</span><span class="ep-desc">Manuel follow-up önerisi iste</span></div>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/ai/proposal/generate</span><span class="ep-desc">AI teklif taslağı oluştur</span></div>
+</details>
+
+<details class="endpoint-group" open>
+  <summary>📄 Proposals</summary>
+  <div class="ep"><span class="ep-method ep-get">GET</span><span class="ep-path">/proposals</span><span class="ep-desc">Teklif listesi (?status=draft)</span></div>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/proposals</span><span class="ep-desc">Yeni teklif oluştur (AI veya manual)</span></div>
+  <div class="ep"><span class="ep-method ep-get">GET</span><span class="ep-path">/proposals/:id</span><span class="ep-desc">Teklif detay</span></div>
+  <div class="ep"><span class="ep-method ep-patch">PATCH</span><span class="ep-path">/proposals/:id</span><span class="ep-desc">Teklif düzenle</span></div>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/proposals/:id/send</span><span class="ep-desc">Teklif gönder (email + share link)</span></div>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/proposals/:id/pdf</span><span class="ep-desc">PDF oluştur → S3'e yükle</span></div>
+  <div class="ep"><span class="ep-method ep-get">GET</span><span class="ep-path">/p/:shareToken</span><span class="ep-desc">Herkese açık teklif görüntüleme (no auth)</span></div>
+</details>
+
+<details class="endpoint-group" open>
+  <summary>💰 Revenue / Dashboard</summary>
+  <div class="ep"><span class="ep-method ep-get">GET</span><span class="ep-path">/dashboard/summary</span><span class="ep-desc">Pipeline özeti, MRR, aktif projeler</span></div>
+  <div class="ep"><span class="ep-method ep-get">GET</span><span class="ep-path">/dashboard/revenue</span><span class="ep-desc">Aylık gelir grafiği (?months=12)</span></div>
+  <div class="ep"><span class="ep-method ep-get">GET</span><span class="ep-path">/dashboard/pipeline</span><span class="ep-desc">Stage bazlı pipeline değeri</span></div>
+</details>
+
+<details class="endpoint-group" open>
+  <summary>💳 Billing (Stripe)</summary>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/billing/checkout</span><span class="ep-desc">Stripe Checkout session oluştur</span></div>
+  <div class="ep"><span class="ep-method ep-get">GET</span><span class="ep-path">/billing/portal</span><span class="ep-desc">Stripe Customer Portal URL</span></div>
+  <div class="ep"><span class="ep-method ep-post">POST</span><span class="ep-path">/billing/webhook</span><span class="ep-desc">Stripe webhook handler (plan değişikliği)</span></div>
+</details>
+</section>
+
+<!-- ============================================ -->
+<!-- 9. ONBOARDING FLOW -->
+<!-- ============================================ -->
+<section id="onboarding">
+<h2>9. Onboarding Flow (3 Adım, ~2 Dakika)</h2>
+
+<p>Hedef: Kullanıcı kayıt olduktan sonra <strong>5 dakika içinde ilk AI follow-up önerisini</strong> görmeli. Bu "aha moment" conversion'ın anahtarı.</p>
+
+<div class="card">
+<div class="onb-step">
+  <div class="onb-num">1</div>
+  <div class="onb-content">
+    <strong>Profil Kurulumu (30 saniye)</strong>
+    <p>Google/GitHub ile giriş → İsim, hizmet tipi (dropdown: web dev, design, writing, consulting, diğer), saat ücreti veya proje bazlı ortalama ücret, para birimi. Minimal form — sadece AI'ın çalışması için gereken bilgiler.</p>
+  </div>
+</div>
+
+<div class="onb-step">
+  <div class="onb-num">2</div>
+  <div class="onb-content">
+    <strong>İlk Müşterilerini Ekle (60 saniye)</strong>
+    <p>"Şu an çalıştığın veya takip ettiğin 2-3 müşteri ekle" prompt'u. Her müşteri için: isim, email (opsiyonel), şirket (opsiyonel), pipeline stage (lead/active/completed). CSV import opsiyonu da var ama vurgulanmaz — manual ekleme daha hızlı başlangıç için.</p>
+  </div>
+</div>
+
+<div class="onb-step">
+  <div class="onb-num">3</div>
+  <div class="onb-content">
+    <strong>AI Provider Seç + İlk Öneri! (30 saniye)</strong>
+    <p>AI provider tercihi (Pro: Claude veya OpenAI seçimi, Starter: OpenAI). Seçim yapıldığında <strong>anında</strong> eklenen müşteriler için follow-up önerisi üretilir ve dashboard'da gösterilir. "Bu senin ilk AI önerilerin!" celebration moment.</p>
+  </div>
+</div>
+</div>
+
+<div class="card" style="border-color:var(--gn);">
+  <div class="card-title" style="color:var(--gn);">⚡ Aha Moment</div>
+  <p style="font-size:.85rem;margin:0;">Kullanıcı onboarding'i bitirdikten sonra dashboard'da hemen <strong>kişiselleştirilmiş AI follow-up kartları</strong> görür. "Sarah'ya 3 gündür yazmadın → Bu mesajı gönder" gibi. Bu an kullanıcıyı "aha, bu gerçekten işe yarıyor" noktasına getirir.</p>
+</div>
+
+<h3>Onboarding Sonrası Nudge'lar</h3>
+<div class="grid3">
+  <div class="card" style="font-size:.82rem;">
+    <strong>Gün 1:</strong> "İlk teklifini AI ile oluştur" email
+  </div>
+  <div class="card" style="font-size:.82rem;">
+    <strong>Gün 3:</strong> "Pipeline'ına 2 müşteri daha ekle" in-app nudge
+  </div>
+  <div class="card" style="font-size:.82rem;">
+    <strong>Gün 7:</strong> "Haftalık gelir özetini gör" email
+  </div>
+</div>
+</section>
+
+<!-- ============================================ -->
+<!-- 10. TIMELINE -->
+<!-- ============================================ -->
+<section id="timeline">
+<h2>10. MVP Timeline (6 Hafta)</h2>
+
+<div class="timeline">
+  <div class="tl-item">
+    <div class="tl-week">Hafta 1 · Foundation</div>
+    <div class="tl-title">Proje Setup + Auth + DB</div>
+    <div class="tl-desc">
+      Next.js proje setup (monorepo: apps/web + apps/api), Supabase proje oluştur + PostgreSQL schema migrate, Supabase Auth (Google + GitHub OAuth), Fastify backend scaffold + Docker Compose (API + Valkey), temel CRUD API'ler (profile, clients), Stripe billing entegrasyonu (checkout + webhook + portal)
+    </div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-week">Hafta 2 · Core CRM</div>
+    <div class="tl-title">Pipeline Board + Müşteri Profili</div>
+    <div class="tl-desc">
+      Kanban board UI (dnd-kit ile drag-drop), müşteri ekleme/düzenleme modal, müşteri detay sayfası (notlar + projeler + iletişim geçmişi), proje CRUD, responsive tasarım + mobile PWA manifest
+    </div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-week">Hafta 3 · Revenue</div>
+    <div class="tl-title">Revenue Dashboard + Proposal UI</div>
+    <div class="tl-desc">
+      Aylık gelir grafiği (Recharts), pipeline değer özeti, müşteri bazlı gelir breakdown, proposal oluşturma form UI (henüz AI yok, manual), proposal listesi + PDF export (S3'e yükleme)
+    </div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-week">Hafta 4 · 🔥 AI Layer</div>
+    <div class="tl-title">AI Follow-up + Provider Abstraction</div>
+    <div class="tl-desc">
+      AI provider abstraction layer (Claude + OpenAI), BullMQ job queue + Valkey setup, node-cron: günlük follow-up tarama job'ı, follow-up öneri kartları UI (accept/dismiss), kullanıcı AI tercih ayarları, rate limiting (plan bazlı)
+    </div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-week">Hafta 5 · 🔥 AI Proposals</div>
+    <div class="tl-title">AI Proposal Generator + Onboarding</div>
+    <div class="tl-desc">
+      AI teklif taslağı üretme endpoint'i, teklif editörü (AI draft → user edit), share link + public view sayfası, onboarding flow (3 adım), onboarding sonunda ilk AI önerisi
+    </div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-week">Hafta 6 · Launch</div>
+    <div class="tl-title">Polish, Test & Go Live</div>
+    <div class="tl-desc">
+      Landing page (Next.js), SEO meta + OG tags, bug fixes + edge case handling, Hetzner VPS deploy (Docker Compose), domain + SSL setup, Product Hunt hazırlığı, beta kullanıcı davetleri (10-20 kişi)
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============================================ -->
+<!-- 11. INFRASTRUCTURE -->
+<!-- ============================================ -->
+<section id="infra">
+<h2>11. Infrastructure & Deploy</h2>
+
+<h3>Docker Compose (VPS)</h3>
+<pre>
+# docker-compose.yml
+version: '3.8'
+
+services:
+  api:
+    build: ./apps/api
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=${SUPABASE_DB_URL}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+      - VALKEY_URL=redis://valkey:6379
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - S3_BUCKET=${S3_BUCKET}
+    depends_on:
+      - valkey
+    restart: unless-stopped
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - valkey_data:/data
+    command: valkey-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    restart: unless-stopped
+
+volumes:
+  valkey_data:</pre>
+
+<h3>Aylık Maliyet Tablosu</h3>
+<table>
+  <thead><tr><th>Hizmet</th><th>Plan</th><th>Aylık Maliyet</th><th>Not</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Hetzner VPS</strong></td><td>CX22 (2 vCPU, 4GB)</td><td style="color:var(--or);">~$5</td><td>API + Valkey aynı sunucu</td></tr>
+    <tr><td><strong>Supabase</strong></td><td>Free → Pro ($25)</td><td style="color:var(--or);">$0-25</td><td>Free: 500MB DB, 50K auth. Pro: 8GB DB</td></tr>
+    <tr><td><strong>Vercel</strong></td><td>Hobby (free)</td><td style="color:var(--gn);">$0</td><td>Next.js frontend</td></tr>
+    <tr><td><strong>AWS S3</strong></td><td>Pay as you go</td><td style="color:var(--gn);">~$1</td><td>PDF'ler + dosyalar</td></tr>
+    <tr><td><strong>Resend</strong></td><td>Free (3K email/ay)</td><td style="color:var(--gn);">$0</td><td>Transactional emails</td></tr>
+    <tr><td><strong>Domain</strong></td><td>pipelance.com</td><td style="color:var(--gn);">~$1</td><td>Yıllık ~$12</td></tr>
+    <tr><td colspan="2"><strong>TOPLAM (launch)</strong></td><td style="color:var(--gn);font-weight:700;">~$7/ay</td><td>İlk 100 kullanıcıya kadar</td></tr>
+    <tr><td colspan="2"><strong>TOPLAM (scale: Supabase Pro)</strong></td><td style="color:var(--yl);font-weight:700;">~$32/ay</td><td>100+ kullanıcı sonrası</td></tr>
+  </tbody>
+</table>
+
+<h3>Deploy Pipeline</h3>
+<div class="flow">
+  <div class="flow-step">🔨 git push main</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">Vercel: Frontend auto-deploy</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">GitHub Action: SSH → VPS</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">docker compose pull & up</div>
+</div>
+
+<pre>
+# .github/workflows/deploy-api.yml
+name: Deploy API
+on:
+  push:
+    branches: [main]
+    paths: ['apps/api/**']
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Hetzner
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: deploy
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            cd /opt/pipelance
+            git pull origin main
+            docker compose build api
+            docker compose up -d api
+            docker image prune -f</pre>
+</section>
+
+<!-- ============================================ -->
+<!-- 12. METRICS -->
+<!-- ============================================ -->
+<section id="metrics">
+<h2>12. Başarı Metrikleri</h2>
+
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">🎯 İlk 3 Ay Hedefleri</div>
+    <table>
+      <tbody>
+        <tr><td>Trial sign-up</td><td style="color:var(--or);font-weight:600;">500</td></tr>
+        <tr><td>Trial → Paid conversion</td><td style="color:var(--or);font-weight:600;">10-15%</td></tr>
+        <tr><td>Paying customers</td><td style="color:var(--or);font-weight:600;">50-75</td></tr>
+        <tr><td>MRR hedefi</td><td style="color:var(--gn);font-weight:600;">$500-$1,000</td></tr>
+        <tr><td>Monthly churn</td><td style="color:var(--gn);font-weight:600;">&lt; 8%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Takip Edilecek KPI'lar</div>
+    <table>
+      <tbody>
+        <tr><td>DAU / MAU oranı</td><td>Engagement</td></tr>
+        <tr><td>AI follow-up kabul oranı</td><td>AI kalitesi</td></tr>
+        <tr><td>Proposal oluşturma/hafta</td><td>Core value</td></tr>
+        <tr><td>Onboarding tamamlama %</td><td>Activation</td></tr>
+        <tr><td>Time to first AI suggestion</td><td>&lt;5 dakika hedef</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ============================================ -->
+<!-- 13. GTM -->
+<!-- ============================================ -->
+<section id="gtm">
+<h2>13. Go-to-Market Stratejisi</h2>
+
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">🚀 Launch Kanalları</div>
+    <p><strong>Product Hunt Launch</strong> — "AI revenue engine for freelancers" → Top 5 hedefi</p>
+    <p><strong>Indie Hackers</strong> — Building in public, haftalık gelir paylaşımı</p>
+    <p><strong>Twitter/X</strong> — Dev thread'ler, AI demo GIF'leri</p>
+    <p><strong>Reddit</strong> — r/freelance, r/webdev, r/SaaS</p>
+    <p><strong>Dev.to / Hashnode</strong> — "How I built an AI CRM" serisi</p>
+  </div>
+  <div class="card">
+    <div class="card-title">🎯 Hedef Kitle Erişimi</div>
+    <p><strong>SEO:</strong> "freelancer CRM", "AI proposal generator", "client pipeline tool"</p>
+    <p><strong>Content:</strong> "How to never lose a client again" blog serisi</p>
+    <p><strong>Community:</strong> Freelancer Discord/Slack grupları</p>
+    <p><strong>Referral:</strong> "Arkadaşını davet et, 1 ay ücretsiz Pro" programı</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">🗣️ Mesajlaşma</div>
+  <p><strong>Headline:</strong> "Stop losing clients. Start growing revenue."</p>
+  <p><strong>Sub:</strong> "Pipelance is the AI-powered revenue engine that tells you who to follow up with, writes proposals for you, and predicts your income."</p>
+  <p><strong>CTA:</strong> "Start your 14-day free trial — no credit card required."</p>
+</div>
+</section>
+
+<!-- ============================================ -->
+<!-- 14. RISKS -->
+<!-- ============================================ -->
+<section id="risks">
+<h2>14. Riskler & Azaltma Stratejileri</h2>
+
+<table>
+  <thead><tr><th>Risk</th><th>Olasılık</th><th>Etki</th><th>Azaltma</th></tr></thead>
+  <tbody>
+    <tr><td>HoneyBook/Bonsai AI ekler</td><td style="color:var(--yl);">Yüksek</td><td style="color:var(--yl);">Orta</td><td>Hız avantajı: 6 haftada piyasaya çık. Onlar enterprise AI ekler, sen freelancer-spesifik AI sun.</td></tr>
+    <tr><td>"Yet another CRM" algısı</td><td style="color:var(--yl);">Orta</td><td style="color:var(--rd);">Yüksek</td><td>CRM kelimesini kullanma. "Revenue engine" / "AI revenue co-pilot" de.</td></tr>
+    <tr><td>AI API maliyeti artışı</td><td style="color:var(--gn);">Düşük</td><td style="color:var(--yl);">Orta</td><td>Dual provider + Valkey cache ile duplicate çağrı engelleme. Prompt optimizasyonu.</td></tr>
+    <tr><td>Düşük trial→paid conversion</td><td style="color:var(--yl);">Orta</td><td style="color:var(--rd);">Yüksek</td><td>Onboarding'de 5 dakikada ilk AI değer göster. Aha moment tasarımı.</td></tr>
+    <tr><td>Tek kişi geliştirme bottleneck</td><td style="color:var(--rd);">Yüksek</td><td style="color:var(--yl);">Orta</td><td>Scope'u sıkı tut. Feature creep'e izin verme. Supabase + managed servisler ile ops yükünü azalt.</td></tr>
+    <tr><td>AI hallucination (yanlış öneri)</td><td style="color:var(--yl);">Orta</td><td style="color:var(--yl);">Orta</td><td>Tüm AI çıktıları "öneri" olarak sunulur, otomatik gönderim asla yok. Kullanıcı onayı şart.</td></tr>
+    <tr><td>VPS down / availability</td><td style="color:var(--gn);">Düşük</td><td style="color:var(--yl);">Orta</td><td>Hetzner %99.9 SLA. Docker restart: unless-stopped. UptimeRobot monitoring. DB Supabase'de (managed).</td></tr>
+    <tr><td>Supabase free tier limitleri</td><td style="color:var(--yl);">Orta</td><td style="color:var(--gn);">Düşük</td><td>50K auth user + 500MB DB free tier'da yeterli. Geçiş gerektiğinde Pro plan ($25/ay) yeterli.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- FOOTER -->
+<div class="foot">
+  <strong>Pipelance PRD v2.0</strong> · Şubat 2026 · Özer için hazırlanmıştır<br>
+  Stack: Hetzner VPS + Supabase + PostgreSQL + Valkey + S3 + Next.js<br>
+  Bir sonraki adım: <code>mkdir pipelance && npm init</code> 🚀
+</div>
+
+</div>
+</body>
+</html>
