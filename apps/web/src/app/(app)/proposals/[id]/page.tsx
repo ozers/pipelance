@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useProposal, useUpdateProposal, useDeleteProposal, useSendProposal } from '@/hooks/use-proposals';
 import { useClients } from '@/hooks/use-clients';
+import { useToast } from '@/components/ui/toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -20,6 +21,7 @@ export default function ProposalDetailPage() {
   const updateProposal = useUpdateProposal();
   const deleteProposal = useDeleteProposal();
   const sendProposal = useSendProposal();
+  const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [showSend, setShowSend] = useState(false);
@@ -41,7 +43,7 @@ export default function ProposalDetailPage() {
   };
 
   const handleSend = () => {
-    sendProposal.mutate(id, { onSuccess: () => setShowSend(false) });
+    sendProposal.mutate(id, { onSuccess: () => { setShowSend(false); toast('Proposal sent'); } });
   };
 
   return (

@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useClient, useUpdateClient, useDeleteClient } from '@/hooks/use-clients';
+import { useGenerateFollowUp } from '@/hooks/use-ai';
+import { useToast } from '@/components/ui/toast';
 import { PIPELINE_STAGES } from '@pipelance/shared';
 import type { PipelineStage } from '@pipelance/shared';
 import { api } from '@/lib/api';
@@ -28,9 +30,12 @@ export default function ClientDetailPage() {
   const { data: client, isLoading } = useClient(id);
   const updateClient = useUpdateClient();
   const deleteClient = useDeleteClient();
+  const generateFollowUp = useGenerateFollowUp();
+  const { toast } = useToast();
   const [showEdit, setShowEdit] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [noteContent, setNoteContent] = useState('');
+  const [followUpText, setFollowUpText] = useState('');
 
   const { data: notes = [] } = useQuery<ClientNote[]>({
     queryKey: ['clients', id, 'notes'],
@@ -38,12 +43,15 @@ export default function ClientDetailPage() {
     enabled: !!id,
   });
 
+  const latestAiNote = notes.find((n) => n.type === 'ai_followup');
+
   const addNote = useMutation({
     mutationFn: (content: string) => api.post(`/clients/${id}/notes`, { content, type: 'manual' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['clients', id, 'notes'] });
       queryClient.invalidateQueries({ queryKey: ['clients', id] });
       setNoteContent('');
+      toast('Note added');
     },
   });
 
@@ -136,8 +144,83 @@ export default function ClientDetailPage() {
           </dl>
         </Card>
 
-        {/* Notes */}
-        <Card className="lg:col-span-2">
+        {/* Notes + AI */}
+        <Card className="lg:col-span-2 space-y-6">
+          {/* AI Follow-up */}
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-semibold">AI Follow-up</h2>
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={generateFollowUp.isPending}
+                onClick={() => {
+                  generateFollowUp.mutate(id, {
+                    onSuccess: (data) => {
+                      setFollowUpText(data.message);
+                      // Refresh notes — backend auto-saves AI follow-ups
+                      queryClient.invalidateQueries({ queryKey: ['clients', id, 'notes'] });
+                    },
+                  });
+                }}
+              >
+                {generateFollowUp.isPending ? 'Generating...' : 'Generate Message'}
+              </Button>
+            </div>
+            {generateFollowUp.isError && (
+              <p className="text-sm text-red-400">{generateFollowUp.error.message}</p>
+            )}
+            {followUpText && (
+              <div className="rounded-lg border border-primary-500/30 bg-primary-500/5 p-4">
+                <p className="text-sm whitespace-pre-wrap">{followUpText}</p>
+                <div className="mt-3 flex items-center gap-3">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      navigator.clipboard.writeText(followUpText);
+                      toast('Copied to clipboard');
+                    }}
+                  >
+                    Copy
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setFollowUpText('')}
+                  >
+                    Dismiss
+                  </Button>
+                  <span className="text-xs text-surface-500">Auto-saved to notes</span>
+                </div>
+              </div>
+            )}
+            {!followUpText && !generateFollowUp.isPending && latestAiNote && (
+              <div className="rounded-lg border border-surface-800 bg-surface-900/50 p-4">
+                <p className="text-xs text-surface-500 mb-2">Last generated ({new Date(latestAiNote.createdAt).toLocaleDateString()})</p>
+                <p className="text-sm whitespace-pre-wrap">{latestAiNote.content}</p>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="mt-2"
+                  onClick={() => {
+                    navigator.clipboard.writeText(latestAiNote.content);
+                    toast('Copied to clipboard');
+                  }}
+                >
+                  Copy
+                </Button>
+              </div>
+            )}
+            {!followUpText && !generateFollowUp.isPending && !latestAiNote && (
+              <p className="text-xs text-surface-500">Generate an AI follow-up message based on this client&apos;s context, stage, and conversation history.</p>
+            )}
+          </div>
+
+          <div className="border-t border-surface-800" />
+
+          {/* Notes */}
+          <div>
           <h2 className="font-semibold mb-4">Notes ({notes.length})</h2>
           <form
             onSubmit={(e) => {
@@ -166,16 +249,19 @@ export default function ClientDetailPage() {
           ) : (
             <div className="space-y-3 max-h-96 overflow-y-auto">
               {notes.map((note) => (
-                <div key={note.id} className="rounded-lg border border-surface-800 p-3">
+                <div key={note.id} className={`rounded-lg border p-3 ${
+                  note.type === 'ai_followup' ? 'border-primary-500/20 bg-primary-500/5' : 'border-surface-800'
+                }`}>
                   <p className="text-sm whitespace-pre-wrap">{note.content}</p>
                   <div className="mt-2 flex items-center gap-2 text-xs text-surface-500">
-                    <Badge>{note.type}</Badge>
+                    <Badge variant={note.type === 'ai_followup' ? 'sent' : undefined}>{note.type === 'ai_followup' ? 'AI Follow-up' : note.type}</Badge>
                     <span>{new Date(note.createdAt).toLocaleDateString()}</span>
                   </div>
                 </div>
               ))}
             </div>
           )}
+          </div>
         </Card>
       </div>
 

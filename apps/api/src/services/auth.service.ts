@@ -61,5 +61,5 @@ export async function getMe(db: Database, userId: string) {
   if (!profile) {
     throw Object.assign(new Error('Profile not found'), { statusCode: 404 });
   }
-  return { id: profile.id, email: profile.email, fullName: profile.fullName };
+  return { id: profile.id, email: profile.email, fullName: profile.fullName, serviceType: profile.serviceType ?? null };
 }

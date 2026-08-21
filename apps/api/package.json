@@ -21,6 +21,7 @@
     "drizzle-orm": "^0.38.0",
     "postgres": "^3.4.0",
     "fastify-plugin": "^5.0.0",
+    "@pipelance/ai": "workspace:*",
     "@pipelance/db": "workspace:*",
     "@pipelance/shared": "workspace:*"
   },

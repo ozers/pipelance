@@ -6,6 +6,7 @@ import { useProposals, useDeleteProposal, useSendProposal } from '@/hooks/use-pr
 import { useClients } from '@/hooks/use-clients';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { PageSpinner } from '@/components/ui/spinner';
 import { EmptyState } from '@/components/ui/empty-state';
 import type { ProposalStatus } from '@pipelance/shared';
@@ -21,12 +22,18 @@ const tabs: { label: string; value: string }[] = [
 
 export default function ProposalsPage() {
   const [activeTab, setActiveTab] = useState('');
+  const [search, setSearch] = useState('');
   const { data: proposals = [], isLoading } = useProposals(activeTab ? { status: activeTab } : undefined);
   const { data: clients = [] } = useClients();
   const deleteProposal = useDeleteProposal();
   const sendProposal = useSendProposal();
 
   const clientMap = Object.fromEntries(clients.map((c) => [c.id, c]));
+
+  const filteredProposals = proposals.filter((p) =>
+    p.title.toLowerCase().includes(search.toLowerCase()) ||
+    (p.clientId && clientMap[p.clientId]?.name?.toLowerCase().includes(search.toLowerCase()))
+  );
 
   if (isLoading) return <PageSpinner />;
 
@@ -39,8 +46,17 @@ export default function ProposalsPage() {
         </Link>
       </div>
 
+      <div className="mt-4">
+        <Input
+          placeholder="Search proposals..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="max-w-xs"
+        />
+      </div>
+
       {/* Status filter tabs */}
-      <div className="mt-4 flex gap-1 overflow-x-auto pb-2">
+      <div className="mt-3 flex gap-1 overflow-x-auto pb-2">
         {tabs.map((tab) => (
           <button
             key={tab.value}
@@ -56,12 +72,12 @@ export default function ProposalsPage() {
         ))}
       </div>
 
-      {proposals.length === 0 ? (
+      {filteredProposals.length === 0 ? (
         <EmptyState
           icon="◇"
-          title="No proposals"
-          description={activeTab ? `No ${activeTab} proposals found.` : 'Create your first proposal to send to clients.'}
-          actionLabel={activeTab ? undefined : 'New Proposal'}
+          title={search ? 'No matching proposals' : 'No proposals'}
+          description={search ? 'Try a different search term.' : activeTab ? `No ${activeTab} proposals found.` : 'Create your first proposal to send to clients.'}
+          actionLabel={!search && !activeTab ? 'New Proposal' : undefined}
           onAction={undefined}
         />
       ) : (
@@ -80,7 +96,7 @@ export default function ProposalsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-800">
-                {proposals.map((proposal) => (
+                {filteredProposals.map((proposal) => (
                   <tr key={proposal.id} className="hover:bg-surface-900/50">
                     <td className="px-4 py-3">
                       <Link href={`/proposals/${proposal.id}`} className="font-medium hover:text-primary-400 transition">
@@ -127,7 +143,7 @@ export default function ProposalsPage() {
 
           {/* Mobile card list */}
           <div className="mt-4 space-y-2 md:hidden">
-            {proposals.map((proposal) => (
+            {filteredProposals.map((proposal) => (
               <Link
                 key={proposal.id}
                 href={`/proposals/${proposal.id}`}

@@ -15,6 +15,13 @@ export default function ClientsPage() {
   const { data: clients, isLoading } = useClients();
   const createClient = useCreateClient();
   const [showAdd, setShowAdd] = useState(false);
+  const [search, setSearch] = useState('');
+
+  const filteredClients = clients?.filter((c) =>
+    c.name.toLowerCase().includes(search.toLowerCase()) ||
+    c.company?.toLowerCase().includes(search.toLowerCase()) ||
+    c.email?.toLowerCase().includes(search.toLowerCase())
+  );
 
   const handleAdd = (data: CreateClientInput) => {
     createClient.mutate(data, { onSuccess: () => setShowAdd(false) });
@@ -29,18 +36,29 @@ export default function ClientsPage() {
         <Button onClick={() => setShowAdd(true)}>Add Client</Button>
       </div>
 
-      {!clients?.length ? (
+      {clients && clients.length > 0 && (
+        <div className="mt-4">
+          <Input
+            placeholder="Search clients..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="max-w-xs"
+          />
+        </div>
+      )}
+
+      {!filteredClients?.length ? (
         <EmptyState
           icon="◎"
-          title="No clients yet"
-          description="Add your first client to get started."
-          actionLabel="Add Client"
-          onAction={() => setShowAdd(true)}
+          title={search ? 'No matching clients' : 'No clients yet'}
+          description={search ? 'Try a different search term.' : 'Add your first client to get started.'}
+          actionLabel={search ? undefined : 'Add Client'}
+          onAction={search ? undefined : () => setShowAdd(true)}
         />
       ) : (
         <>
           {/* Desktop table */}
-          <div className="mt-6 hidden md:block overflow-hidden rounded-xl border border-surface-800">
+          <div className="mt-4 hidden md:block overflow-hidden rounded-xl border border-surface-800">
             <table className="w-full">
               <thead className="bg-surface-900">
                 <tr>
@@ -51,7 +69,7 @@ export default function ClientsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-800">
-                {clients.map((client) => (
+                {filteredClients.map((client) => (
                   <tr key={client.id} className="hover:bg-surface-900/50 cursor-pointer">
                     <td className="px-4 py-3">
                       <Link href={`/clients/${client.id}`} className="font-medium hover:text-primary-400 transition">
@@ -71,7 +89,7 @@ export default function ClientsPage() {
 
           {/* Mobile card list */}
           <div className="mt-4 space-y-2 md:hidden">
-            {clients.map((client) => (
+            {filteredClients.map((client) => (
               <Link
                 key={client.id}
                 href={`/clients/${client.id}`}

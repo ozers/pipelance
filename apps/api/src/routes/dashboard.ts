@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { eq, and, sql, count, sum } from 'drizzle-orm';
 import { clients, projects, actionItems } from '@pipelance/db';
+import { getSilentClients } from '../services/silence.service.js';
 
 export async function dashboardRoutes(app: FastifyInstance) {
   app.get('/stats', async (request) => {
@@ -46,5 +47,9 @@ export async function dashboardRoutes(app: FastifyInstance) {
       pipelineClients: Number(clientStats?.pipelineCount ?? 0),
       pendingActions: Number(actionStats?.pending ?? 0),
     };
+  });
+
+  app.get('/silent-clients', async (request) => {
+    return getSilentClients(app.db, request.userId);
   });
 }

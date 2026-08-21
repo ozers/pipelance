@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCreateProposal } from '@/hooks/use-proposals';
 import { useClients } from '@/hooks/use-clients';
+import { useGenerateProposal } from '@/hooks/use-ai';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input, Select, Textarea } from '@/components/ui/input';
@@ -12,10 +13,12 @@ import type { ProposalContent, CreateProposalInput } from '@pipelance/shared';
 export default function NewProposalPage() {
   const router = useRouter();
   const createProposal = useCreateProposal();
+  const generateProposal = useGenerateProposal();
   const { data: clients = [] } = useClients();
 
   const [title, setTitle] = useState('');
   const [clientId, setClientId] = useState('');
+  const [description, setDescription] = useState('');
   const [currency, setCurrency] = useState('USD');
   const [sections, setSections] = useState([{ title: '', body: '' }]);
   const [pricingItems, setPricingItems] = useState([{ description: '', amount: 0 }]);
@@ -100,6 +103,43 @@ export default function NewProposalPage() {
                   <option value="TRY">TRY</option>
                 </Select>
               </div>
+            </div>
+            <div>
+              <label className="block text-sm text-surface-400 mb-1">Project Description</label>
+              <Textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Briefly describe the project — this helps AI generate better content"
+                rows={2}
+              />
+            </div>
+            <div>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={!clientId || !title || !description || generateProposal.isPending}
+                onClick={() => {
+                  generateProposal.mutate(
+                    { clientId, title, description },
+                    {
+                      onSuccess: (data) => {
+                        if (data.content.sections?.length) {
+                          setSections(data.content.sections);
+                        }
+                        if (data.content.timeline) setTimeline(data.content.timeline);
+                        if (data.content.terms) setTerms(data.content.terms);
+                      },
+                    },
+                  );
+                }}
+              >
+                {generateProposal.isPending ? 'AI is writing...' : 'Fill with AI'}
+              </Button>
+              {generateProposal.isError && (
+                <p className="mt-1 text-xs text-red-400">{generateProposal.error.message}</p>
+              )}
+              <p className="mt-1 text-xs text-surface-500">Select a client, enter a title and description first. AI will generate sections, timeline, and terms.</p>
             </div>
           </div>
         </Card>

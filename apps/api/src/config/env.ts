@@ -8,6 +8,8 @@ const envSchema = z.object({
   STRIPE_WEBHOOK_SECRET: z.string(),
   STRIPE_STARTER_PRICE_ID: z.string().default(''),
   STRIPE_PRO_PRICE_ID: z.string().default(''),
+  OPENAI_API_KEY: z.string().default(''),
+  ANTHROPIC_API_KEY: z.string().default(''),
   FRONTEND_URL: z.string().default('http://localhost:3000'),
   REDIS_URL: z.string().default('redis://localhost:6379'),
 });

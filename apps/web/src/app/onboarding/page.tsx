@@ -43,9 +43,11 @@ export default function OnboardingPage() {
   const handleFinish = async () => {
     setSubmitting(true);
     try {
+      // Default serviceType if user skipped it
+      const finalServiceType = serviceType || 'Freelance';
       const data: UpdateProfileInput = {
         fullName,
-        serviceType: serviceType || undefined,
+        serviceType: finalServiceType,
         avgHourlyRate: avgHourlyRate ? Number(avgHourlyRate) : undefined,
         avgProjectRate: avgProjectRate ? Number(avgProjectRate) : undefined,
         currency,
@@ -54,6 +56,14 @@ export default function OnboardingPage() {
         aiTone,
       };
       await api.patch('/profile', data);
+      // Update store so AuthGuard knows onboarding is complete
+      const currentUser = useAuthStore.getState().user;
+      if (currentUser) {
+        useAuthStore.getState().setAuth(
+          { ...currentUser, serviceType: finalServiceType },
+          useAuthStore.getState().token!,
+        );
+      }
       router.push('/dashboard');
     } catch {
       // Silently fail, user can update in settings later

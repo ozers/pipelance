@@ -11,6 +11,7 @@ import { projectRoutes } from './routes/projects.js';
 import { billingRoutes } from './routes/billing.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { proposalRoutes } from './routes/proposals.js';
+import { aiRoutes } from './routes/ai.js';
 
 export async function buildApp() {
   const app = Fastify({ logger: true });
@@ -30,6 +31,7 @@ export async function buildApp() {
   await app.register(billingRoutes, { prefix: '/billing' });
   await app.register(dashboardRoutes, { prefix: '/dashboard' });
   await app.register(proposalRoutes, { prefix: '/proposals' });
+  await app.register(aiRoutes, { prefix: '/ai' });
 
   return app;
 }

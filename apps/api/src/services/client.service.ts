@@ -1,6 +1,7 @@
-import { eq, and, desc } from 'drizzle-orm';
-import { clients, clientNotes } from '@pipelance/db';
+import { eq, and, desc, count } from 'drizzle-orm';
+import { clients, clientNotes, profiles } from '@pipelance/db';
 import type { Database } from '@pipelance/db';
+import { PLANS } from '@pipelance/shared';
 
 export async function listClients(db: Database, userId: string, stage?: string) {
   const conditions = [eq(clients.userId, userId)];
@@ -11,6 +12,17 @@ export async function listClients(db: Database, userId: string, stage?: string) 
 }
 
 export async function createClient(db: Database, userId: string, data: Record<string, unknown>) {
+  // Check plan client limit
+  const [profile] = await db.select({ plan: profiles.plan }).from(profiles).where(eq(profiles.id, userId));
+  const planDef = PLANS[(profile?.plan ?? 'trial')];
+  const maxClients = planDef?.limits.maxClients;
+  if (maxClients !== null && maxClients !== undefined) {
+    const [{ total }] = await db.select({ total: count() }).from(clients).where(eq(clients.userId, userId));
+    if (total >= maxClients) {
+      throw Object.assign(new Error(`Client limit reached (${maxClients}). Upgrade your plan for more.`), { statusCode: 403 });
+    }
+  }
+
   const [client] = await db.insert(clients).values({
     userId,
     name: data.name as string,
@@ -69,12 +81,15 @@ export async function addClientNote(db: Database, userId: string, clientId: stri
     type: data.type ?? 'note',
   }).returning();
 
-  // Increment notes count
+  // Increment notes count and update lastContactAt
   const [client] = await db.select({ notesCount: clients.notesCount }).from(clients)
     .where(and(eq(clients.id, clientId), eq(clients.userId, userId)));
   if (client) {
-    await db.update(clients).set({ notesCount: (client.notesCount ?? 0) + 1 })
-      .where(eq(clients.id, clientId));
+    await db.update(clients).set({
+      notesCount: (client.notesCount ?? 0) + 1,
+      lastContactAt: new Date(),
+      updatedAt: new Date(),
+    }).where(eq(clients.id, clientId));
   }
 
   return note;

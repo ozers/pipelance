@@ -1,6 +1,17 @@
 import type { FastifyInstance } from 'fastify';
-import { eq, and } from 'drizzle-orm';
-import { projects } from '@pipelance/db';
+import { eq, and, sum } from 'drizzle-orm';
+import { projects, clients } from '@pipelance/db';
+
+async function recalcClientRevenue(app: FastifyInstance, clientId: string | null) {
+  if (!clientId) return;
+  const [result] = await app.db
+    .select({ total: sum(projects.value) })
+    .from(projects)
+    .where(and(eq(projects.clientId, clientId), eq(projects.status, 'completed')));
+  await app.db.update(clients)
+    .set({ totalRevenue: String(result?.total ?? 0), updatedAt: new Date() })
+    .where(eq(clients.id, clientId));
+}
 
 export async function projectRoutes(app: FastifyInstance) {
   // GET /projects
@@ -28,6 +39,7 @@ export async function projectRoutes(app: FastifyInstance) {
       startDate: body.startDate ? new Date(body.startDate as string).toISOString().split('T')[0] : null,
       endDate: body.endDate ? new Date(body.endDate as string).toISOString().split('T')[0] : null,
     }).returning();
+    await recalcClientRevenue(app, project.clientId);
     return reply.status(201).send(project);
   });
 
@@ -55,14 +67,20 @@ export async function projectRoutes(app: FastifyInstance) {
       .where(and(eq(projects.id, id), eq(projects.userId, request.userId)))
       .returning();
     if (!project) return reply.status(404).send({ error: 'Project not found' });
+    await recalcClientRevenue(app, project.clientId);
     return project;
   });
 
   // DELETE /projects/:id
   app.delete('/:id', async (request, reply) => {
     const { id } = request.params as { id: string };
+    // Get project before deleting to know its clientId
+    const [project] = await app.db.select({ clientId: projects.clientId })
+      .from(projects)
+      .where(and(eq(projects.id, id), eq(projects.userId, request.userId)));
     await app.db.delete(projects)
       .where(and(eq(projects.id, id), eq(projects.userId, request.userId)));
+    if (project) await recalcClientRevenue(app, project.clientId);
     return reply.status(204).send();
   });
 }

@@ -3,11 +3,28 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useClients } from '@/hooks/use-clients';
+import { useProfileUsage } from '@/hooks/use-profile';
 import { PIPELINE_STAGES } from '@pipelance/shared';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { PageSpinner } from '@/components/ui/spinner';
 import Link from 'next/link';
+
+interface SilentClient {
+  id: string;
+  name: string;
+  company: string | null;
+  stage: string;
+  daysSilent: number;
+  urgency: 'low' | 'medium' | 'high';
+}
+
+function useSilentClients() {
+  return useQuery<SilentClient[]>({
+    queryKey: ['dashboard', 'silent-clients'],
+    queryFn: () => api.get('/dashboard/silent-clients'),
+  });
+}
 
 interface DashboardStats {
   totalRevenue: number;
@@ -35,6 +52,8 @@ const statCards = [
 export default function DashboardPage() {
   const { data: stats, isLoading: statsLoading } = useDashboardStats();
   const { data: clients = [], isLoading: clientsLoading } = useClients();
+  const { data: usage } = useProfileUsage();
+  const { data: silentClients = [] } = useSilentClients();
 
   const recentClients = clients.slice(0, 5);
 
@@ -64,6 +83,47 @@ export default function DashboardPage() {
           </Card>
         ))}
       </div>
+
+      {/* AI Usage Card */}
+      {usage && (
+        <Card className="mt-6">
+          <h2 className="font-semibold mb-4">AI Usage</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <p className="text-xs text-surface-400 mb-1">Follow-ups today</p>
+              {usage.limits?.maxFollowupsPerDay == null ? (
+                <p className="text-sm font-medium">{usage.aiFollowupCountToday} used &middot; Unlimited</p>
+              ) : (
+                <>
+                  <p className="text-sm font-medium">{usage.aiFollowupCountToday} / {usage.limits.maxFollowupsPerDay}</p>
+                  <div className="mt-1 h-2 w-full rounded-full bg-surface-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-primary-500 transition-all"
+                      style={{ width: `${Math.min(100, (usage.aiFollowupCountToday / usage.limits.maxFollowupsPerDay) * 100)}%` }}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+            <div>
+              <p className="text-xs text-surface-400 mb-1">Proposals this month</p>
+              {usage.limits?.maxProposalsPerMonth == null ? (
+                <p className="text-sm font-medium">{usage.aiProposalCountMonth} used &middot; Unlimited</p>
+              ) : (
+                <>
+                  <p className="text-sm font-medium">{usage.aiProposalCountMonth} / {usage.limits.maxProposalsPerMonth}</p>
+                  <div className="mt-1 h-2 w-full rounded-full bg-surface-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-accent-500 transition-all"
+                      style={{ width: `${Math.min(100, (usage.aiProposalCountMonth / usage.limits.maxProposalsPerMonth) * 100)}%` }}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </Card>
+      )}
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Pipeline Breakdown */}
@@ -129,6 +189,35 @@ export default function DashboardPage() {
           )}
         </Card>
       </div>
+
+      {/* Clients Going Silent */}
+      <Card className="mt-6">
+        <h2 className="font-semibold mb-4">Clients Going Silent</h2>
+        {silentClients.length === 0 ? (
+          <p className="text-sm text-surface-500">All caught up — no silent clients.</p>
+        ) : (
+          <div className="space-y-2">
+            {silentClients.slice(0, 8).map((sc) => (
+              <Link
+                key={sc.id}
+                href={`/clients/${sc.id}`}
+                className="flex items-center justify-between rounded-lg p-2 hover:bg-surface-800/50 transition"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium truncate">{sc.name}</p>
+                  {sc.company && <p className="text-xs text-surface-500 truncate">{sc.company}</p>}
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-xs text-surface-400">{sc.daysSilent}d silent</span>
+                  <span className={`inline-block w-2 h-2 rounded-full ${
+                    sc.urgency === 'high' ? 'bg-red-500' : sc.urgency === 'medium' ? 'bg-yellow-500' : 'bg-surface-500'
+                  }`} />
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

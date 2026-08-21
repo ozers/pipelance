@@ -25,8 +25,14 @@ export default function ProjectsPage() {
   const deleteProject = useDeleteProject();
   const updateProject = useUpdateProject();
   const [showAdd, setShowAdd] = useState(false);
+  const [search, setSearch] = useState('');
 
   const clientMap = Object.fromEntries(clients.map((c) => [c.id, c]));
+
+  const filteredProjects = projects.filter((p) =>
+    p.title.toLowerCase().includes(search.toLowerCase()) ||
+    clientMap[p.clientId]?.name?.toLowerCase().includes(search.toLowerCase())
+  );
 
   const handleAdd = (data: CreateProjectInput) => {
     createProject.mutate(data, { onSuccess: () => setShowAdd(false) });
@@ -45,18 +51,29 @@ export default function ProjectsPage() {
         <Button onClick={() => setShowAdd(true)}>New Project</Button>
       </div>
 
-      {projects.length === 0 ? (
+      {projects.length > 0 && (
+        <div className="mt-4">
+          <Input
+            placeholder="Search projects..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="max-w-xs"
+          />
+        </div>
+      )}
+
+      {filteredProjects.length === 0 ? (
         <EmptyState
           icon="▣"
-          title="No projects yet"
-          description="Create your first project to start tracking work."
-          actionLabel="New Project"
-          onAction={() => setShowAdd(true)}
+          title={search ? 'No matching projects' : 'No projects yet'}
+          description={search ? 'Try a different search term.' : 'Create your first project to start tracking work.'}
+          actionLabel={search ? undefined : 'New Project'}
+          onAction={search ? undefined : () => setShowAdd(true)}
         />
       ) : (
         <>
           {/* Desktop table */}
-          <div className="mt-6 hidden md:block overflow-hidden rounded-xl border border-surface-800">
+          <div className="mt-4 hidden md:block overflow-hidden rounded-xl border border-surface-800">
             <table className="w-full">
               <thead className="bg-surface-900">
                 <tr>
@@ -69,7 +86,7 @@ export default function ProjectsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-800">
-                {projects.map((project) => (
+                {filteredProjects.map((project) => (
                   <tr key={project.id} className="hover:bg-surface-900/50">
                     <td className="px-4 py-3 font-medium">{project.title}</td>
                     <td className="px-4 py-3 text-surface-400">
@@ -109,7 +126,7 @@ export default function ProjectsPage() {
 
           {/* Mobile card list */}
           <div className="mt-4 space-y-2 md:hidden">
-            {projects.map((project) => (
+            {filteredProjects.map((project) => (
               <div key={project.id} className="rounded-xl border border-surface-800 bg-surface-900 p-3">
                 <div className="flex items-center justify-between">
                   <p className="font-medium text-sm truncate">{project.title}</p>
